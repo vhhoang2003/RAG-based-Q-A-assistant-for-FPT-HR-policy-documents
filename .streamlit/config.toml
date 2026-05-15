@@ -1,0 +1,12 @@
+# Streamlit project defaults (committed so `streamlit run` behaves consistently).
+#
+# When EMBEDDING_PROVIDER=huggingface, sentence-transformers loads `transformers`.
+# Streamlit's file watcher introspects installed packages with hasattr(..., "__path__"),
+# which triggers transformers' lazy imports of vision helpers that require `torchvision`
+# — not needed for text embeddings. That produces many ModuleNotFoundError tracebacks.
+#
+# fileWatcherType = "none" turns off auto-rerun on save; restart the app after code edits.
+# To re-enable hot reload after installing torchvision (large), set to "auto".
+
+[server]
+fileWatcherType = "none"

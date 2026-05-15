@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>FPT Software — HR Policy RAG | Executive Brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #061221;
+      --navy-2: #0f2744;
+      --accent: #2563eb;
+      --accent-glow: rgba(37, 99, 235, 0.35);
+      --gold: #d4a574;
+      --gold-dim: rgba(212, 165, 116, 0.25);
+      --success: #10b981;
+      --text: #334155;
+      --text-soft: #64748b;
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-solid: #ffffff;
+      --line: rgba(148, 163, 184, 0.35);
+      --wash: #e8edf5;
+      --hero-mesh-1: #0c1e3d;
+      --hero-mesh-2: #1e3a5f;
+      --hero-mesh-3: #1e40af;
+      --shadow: 0 4px 30px rgba(6, 18, 33, 0.08);
+      --shadow-lg: 0 25px 80px rgba(6, 18, 33, 0.15);
+      --radius: 14px;
+      --font-display: "Syne", system-ui, sans-serif;
+      --font-serif: "Crimson Pro", Georgia, serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+      --blur: 20px;
+    }
+    [data-theme="dark"] {
+      --text: #cbd5e1;
+      --text-soft: #94a3b8;
+      --surface: rgba(15, 39, 68, 0.75);
+      --surface-solid: #0f2744;
+      --line: rgba(148, 163, 184, 0.2);
+      --wash: #0a1628;
+      --navy: #f1f5f9;
+      --navy-2: #e2e8f0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--wash);
+      transition: background 0.4s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* —— Ambient background —— */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: linear-gradient(165deg, var(--wash) 0%, #dce4f0 50%, #eef2f8 100%);
+    }
+    [data-theme="dark"] .bg-stage {
+      background: linear-gradient(165deg, #020617 0%, #0f172a 50%, #1e293b 100%);
+    }
+    .bg-mesh {
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      opacity: 0.55;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, var(--accent-glow), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, var(--gold-dim), transparent 45%),
+        radial-gradient(ellipse 50% 30% at 50% 100%, rgba(37, 99, 235, 0.12), transparent 50%);
+      animation: mesh-drift 22s ease-in-out infinite alternate;
+    }
+    @keyframes mesh-drift {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { transform: translate(-4%, 3%) rotate(3deg) scale(1.05); }
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.04;
+      background-image:
+        linear-gradient(var(--text) 1px, transparent 1px),
+        linear-gradient(90deg, var(--text) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black, transparent);
+    }
+
+    /* —— Progress bar —— */
+    #read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 1000;
+      background: linear-gradient(90deg, var(--gold), var(--accent), #8b5cf6);
+      transition: width 0.06s linear;
+    }
+
+    /* —— Top bar —— */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      margin: 0 auto;
+      max-width: 1040px;
+      backdrop-filter: blur(var(--blur)) saturate(1.4);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(1.4);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--navy), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    [data-theme="dark"] .brand {
+      background: linear-gradient(135deg, #f8fafc, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .nav-mini {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-mini a {
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+    .nav-mini a:hover, .nav-mini a.active {
+      color: var(--accent);
+      border-color: var(--line);
+      background: rgba(37, 99, 235, 0.06);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+    .btn-icon:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .wrap { max-width: 920px; margin: 0 auto; padding: 28px 22px 100px; }
+
+    /* —— Hero —— */
+    .hero {
+      position: relative;
+      padding: 48px 32px 40px;
+      margin: 28px 0 36px;
+      border-radius: calc(var(--radius) + 6px);
+      overflow: hidden;
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--hero-mesh-1) 0%, var(--hero-mesh-2) 45%, var(--hero-mesh-3) 100%);
+    }
+    .hero-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+    .hero-shine {
+      position: absolute;
+      top: -50%;
+      left: -30%;
+      width: 80%;
+      height: 200%;
+      background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%);
+      animation: shine 8s ease-in-out infinite;
+    }
+    @keyframes shine {
+      0%, 100% { transform: translateX(-20%) rotate(12deg); opacity: 0.3; }
+      50% { transform: translateX(40%) rotate(12deg); opacity: 0.7; }
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 14px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 165, 116, 0.6); }
+      50% { box-shadow: 0 0 0 12px rgba(212, 165, 116, 0); }
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: clamp(1.85rem, 5vw, 2.65rem);
+      line-height: 1.12;
+      margin: 0 0 16px;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 40px rgba(0,0,0,0.25);
+    }
+    .hero-lead {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-style: italic;
+      opacity: 0.92;
+      max-width: 58ch;
+      margin: 0 0 28px;
+      line-height: 1.55;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 640px) { .hero-stats { grid-template-columns: 1fr; } }
+    .stat-card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      backdrop-filter: blur(8px);
+    }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 500;
+      color: var(--gold);
+      letter-spacing: -0.02em;
+    }
+    .stat-label { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; margin-top: 4px; }
+
+    /* —— Reveal on scroll —— */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+
+    /* —— Cards & sections —— */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(var(--blur)) saturate(1.2);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    section { margin-bottom: 44px; scroll-margin-top: 100px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+    h2 {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+      flex: 1;
+      min-width: 200px;
+    }
+    [data-theme="dark"] h2 { color: #f1f5f9; }
+    .section-line {
+      flex: 2;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      border-radius: 2px;
+      min-width: 60px;
+    }
+
+    h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 22px 0 10px;
+      letter-spacing: 0.02em;
+    }
+    [data-theme="dark"] h3 { color: #e2e8f0; }
+
+    p { margin: 0 0 14px; max-width: 72ch; }
+    .lead {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      line-height: 1.7;
+    }
+
+    .pullquote {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-style: italic;
+      padding: 22px 26px;
+      margin: 22px 0;
+      border-radius: var(--radius);
+      border-left: 4px solid var(--gold);
+      background: linear-gradient(135deg, var(--surface-solid), transparent);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .pullquote::before {
+      content: "“";
+      position: absolute;
+      top: -8px;
+      left: 12px;
+      font-size: 4rem;
+      font-family: var(--font-serif);
+      color: var(--gold-dim);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .toc {
+      padding: 24px 26px;
+      margin-bottom: 40px;
+    }
+    .toc h2 { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 14px; color: var(--text-soft); }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 20px;
+    }
+    @media (max-width: 560px) { .toc-grid { grid-template-columns: 1fr; } }
+    .toc a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 4px;
+      border-radius: 8px;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .toc a:hover { background: rgba(37, 99, 235, 0.08); transform: translateX(4px); }
+    .toc a span { font-family: var(--font-mono); font-size: 10px; color: var(--gold); font-weight: 600; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface-solid); }
+    th {
+      text-align: left;
+      background: linear-gradient(135deg, #0f2744, #1e3a5f);
+      color: #fff;
+      font-weight: 600;
+      padding: 14px 16px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    [data-theme="dark"] th {
+      background: linear-gradient(135deg, #1e293b, #334155);
+    }
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      transition: background 0.2s ease;
+    }
+    tr:hover td { background: rgba(37, 99, 235, 0.04); }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(37, 99, 235, 0.1);
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: var(--accent);
+    }
+
+    .arch-card {
+      padding: 28px;
+      margin: 22px 0;
+      position: relative;
+    }
+    .arch-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: linear-gradient(90deg, var(--gold), var(--accent), #a855f7);
+    }
+    .arch-caption {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .svg-arch { width: 100%; height: auto; display: block; }
+    .flow-line { stroke-dasharray: 8 6; animation: dash 1.2s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -14; } }
+
+    .steps { margin: 20px 0; }
+    .step {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .step:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+    .step h4 { margin: 0 0 6px; font-size: 15px; color: var(--navy); }
+    [data-theme="dark"] .step h4 { color: #f8fafc; }
+    .step p { margin: 0; font-size: 14px; max-width: none; }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 20px 0;
+    }
+    @media (max-width: 640px) { .pillars { grid-template-columns: 1fr; } }
+    .pillar {
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      transition: border-color 0.3s ease;
+    }
+    .pillar:hover { border-color: var(--accent); }
+    .pillar h4 { margin: 0 0 10px; font-size: 14px; color: var(--navy); }
+    [data-theme="dark"] .pillar h4 { color: #f1f5f9; }
+    .pillar ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+    .pillar li { margin-bottom: 5px; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(37, 99, 235, 0.12));
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    #fab-top {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      font-size: 22px;
+      background: linear-gradient(135deg, var(--navy-2), var(--accent));
+      color: #fff;
+      box-shadow: 0 12px 40px var(--accent-glow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 950;
+    }
+    #fab-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    #fab-top:hover { transform: translateY(-4px) scale(1.05); }
+
+    footer {
+      margin-top: 48px;
+      padding: 28px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      color: var(--text-soft);
+      text-align: center;
+      border: 1px dashed var(--line);
+    }
+
+    @media print {
+      .bg-mesh, .bg-grid, #fab-top, .top-bar, #read-progress { display: none !important; }
+      .hero { break-inside: avoid; color: #000; }
+      .hero-bg { background: #0f2744 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-stage"></div>
+  <div class="bg-mesh"></div>
+  <div class="bg-grid"></div>
+  <div id="read-progress" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="top-bar">
+      <div class="brand">FPT · Policy RAG</div>
+      <nav class="nav-mini" aria-label="Section jump">
+        <a href="#exec">Summary</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#results">Quality</a>
+        <a href="#ops">Ops</a>
+      </nav>
+      <div class="controls">
+        <button class="btn-icon" type="button" id="btn-theme" title="Toggle theme" aria-label="Toggle dark mode">🌙</button>
+      </div>
+    </header>
+
+    <header class="hero reveal">
+      <div class="hero-bg"></div>
+      <div class="hero-shine"></div>
+      <div class="hero-inner">
+        <div class="hero-kicker"><span class="pulse-dot"></span> Executive consultant brief</div>
+        <h1>Retrieval-Augmented Generation for HR Policy Intelligence</h1>
+        <p class="hero-lead">
+          Grounded Q&amp;A over <code style="background:rgba(255,255,255,0.15);color:#fff;border:none;">data/FSoft_HR.pdf</code>
+          — modular LangChain LCEL, FAISS memory, hybrid embeddings when your gateway is chat-only, citation-first prompts,
+          and a Streamlit browser UI alongside the CLI.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-val" data-target="4">0</div>
+            <div class="stat-label">Chunks retrieved (Top-K)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" data-target="800">0</div>
+            <div class="stat-label">Target chunk size (chars)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" data-target="2">0</div>
+            <div class="stat-label">Experience surfaces (CLI + Streamlit)</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="toc glass reveal reveal-delay-1" id="toc" aria-label="Contents">
+      <h2>Navigate</h2>
+      <div class="toc-grid">
+        <a href="#exec"><span>01</span> Executive summary</a>
+        <a href="#problem"><span>02</span> Problem &amp; objectives</a>
+        <a href="#solution"><span>03</span> Solution design</a>
+        <a href="#architecture"><span>04</span> Architecture (deep dive)</a>
+        <a href="#dataflow"><span>05</span> Data &amp; control flow</a>
+        <a href="#tech"><span>06</span> Technology stack</a>
+        <a href="#results"><span>07</span> Results &amp; quality</a>
+        <a href="#ops"><span>08</span> Operating model (CLI &amp; Web)</a>
+        <a href="#roadmap"><span>09</span> Roadmap</a>
+      </div>
+    </nav>
+
+    <section id="exec" class="reveal">
+      <div class="section-head">
+        <span class="section-num">§ 01</span>
+        <h2>Executive summary</h2>
+        <div class="section-line"></div>
+      </div>
+      <p class="lead">
+        Employees rarely read policy PDFs cover-to-cover. <strong>RAG</strong> retrieves only what matters for each question,
+        then generates an answer <em>strictly</em> from that evidence—cutting search time while anchoring responses to source text.
+      </p>
+      <div class="pullquote glass">
+        Separation of indexing and generation lets you validate retrieval quality independently from fluency—and swap vector stores or models without rewriting the whole stack.
+      </div>
+      <p>
+        This engagement delivers a <strong>production-style Python package</strong> with CLI and Streamlit entry points, environment-driven configuration,
+        and a documented path from local FAISS to cloud vectors (e.g. Amazon S3 Vector + Bedrock) for course alignment.
+      </p>
+    </section>
+
+    <section id="problem" class="reveal">
+      <div class="section-head">
+        <span class="section-num">§ 02</span>
+        <h2>Problem &amp; objectives</h2>
+        <div class="section-line"></div>
+      </div>
+      <h3>Business problem</h3>
+      <p>Policy corpora are long, versioned, and under-cited in ad-hoc answers. Generic LLMs hallucinate or drift from the official wording.</p>
+      <h3>Technical objectives</h3>
+      <ul>
+        <li>Page-stable ingestion with <strong>source + page</strong> metadata for audit trails.</li>
+        <li>Retrieval-tuned chunking (recursive splitter, bounded windows, overlap).</li>
+        <li>Persisted <strong>FAISS</strong> for fast local iteration.</li>
+        <li><strong>LCEL</strong> orchestration for transparent, testable pipelines.</li>
+        <li><strong>Hybrid inference</strong>: portal chat + local embeddings when API keys are model-restricted.</li>
+      </ul>
+    </section>
+
+    <section id="solution" class="reveal">
+      <div class="section-head">
+        <span class="section-num">§ 03</span>
+        <h2>Solution design</h2>
+        <div class="section-line"></div>
+      </div>
+      <p>A <strong>modular monolith</strong>: each concern maps to one file under <code>src/</code>, composed by <code>app.py</code> for the CLI; <code>streamlit_app.py</code> at the repo root reuses the same loaders, vector store, and RAG chain for a browser chat.</p>
+      <div class="tags">
+        <span class="tag">Grounded answers</span>
+        <span class="tag">Citation blocks</span>
+        <span class="tag">Graceful abstention</span>
+        <span class="tag">Diagnose &amp; rebuild</span>
+      </div>
+    </section>
+
+    <section id="architecture" class="reveal">
+      <div class="section-head">
+        <span class="section-num">§ 04</span>
+        <h2>Architecture — deep dive</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Layer</th><th>Module</th><th>Responsibility</th><th>Interfaces</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Experience</strong></td><td><code>app.py</code></td><td>CLI: env load, FAISS lifecycle, <code>--diagnose</code>, <code>--rebuild</code>, REPL, <code>-q</code>.</td><td><code>argparse</code>, OpenAI client</td></tr>
+            <tr><td><strong>Experience</strong></td><td><code>streamlit_app.py</code></td><td>Web chat: PDF path, rebuild index, clear history; same RAG chain.</td><td>Streamlit</td></tr>
+            <tr><td><strong>Orchestration</strong></td><td><code>rag_chain.py</code></td><td>LCEL: retriever → format → prompt → LLM → string.</td><td><code>RunnablePassthrough</code></td></tr>
+            <tr><td><strong>Policy</strong></td><td><code>prompts.py</code></td><td>Grounding contract, refusal phrase, citation format.</td><td><code>ChatPromptTemplate</code></td></tr>
+            <tr><td><strong>Retrieval</strong></td><td><code>retriever.py</code></td><td>Similarity search with <code>k=4</code>.</td><td><code>as_retriever</code></td></tr>
+            <tr><td><strong>Index</strong></td><td><code>vectorstore.py</code></td><td>FAISS build / save / load.</td><td><code>FAISS.from_documents</code></td></tr>
+            <tr><td><strong>Embeddings</strong></td><td><code>embeddings.py</code></td><td>OpenAI-compatible <em>or</em> Hugging Face local.</td><td><code>EMBEDDING_PROVIDER</code></td></tr>
+            <tr><td><strong>Transform</strong></td><td><code>chunker.py</code></td><td>Recursive split; metadata inheritance.</td><td>800 / 120 chars</td></tr>
+            <tr><td><strong>Source</strong></td><td><code>loader.py</code></td><td><code>PyPDFLoader</code>, default <code>data/FSoft_HR.pdf</code>.</td><td>Per-page <code>Document</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="arch-card glass reveal reveal-delay-1">
+        <div class="arch-caption">Figure 1 · Reference architecture (animated flow)</div>
+        <svg class="svg-arch" viewBox="0 0 820 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture diagram">
+          <defs>
+            <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#2563eb"><animate attributeName="stop-color" values="#2563eb;#6366f1;#2563eb" dur="6s" repeatCount="indefinite"/></stop>
+              <stop offset="100%" style="stop-color:#1e40af"><animate attributeName="stop-color" values="#1e40af;#8b5cf6;#1e40af" dur="6s" repeatCount="indefinite"/></stop>
+            </linearGradient>
+            <filter id="sh"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.18"/></filter>
+          </defs>
+          <rect x="36" y="28" width="748" height="72" rx="12" fill="rgba(148,163,184,0.12)" stroke="rgba(148,163,184,0.35)"/>
+          <text x="56" y="58" fill="#64748b" font-family="Syne,sans-serif" font-size="11" font-weight="700">SOURCE → TRANSFORM</text>
+          <rect x="56" y="78" width="100" height="42" rx="8" fill="url(#lg1)" filter="url(#sh)"/>
+          <text x="106" y="104" fill="#fff" font-family="Syne,sans-serif" font-size="12" font-weight="700" text-anchor="middle">PDF</text>
+          <path class="flow-line" d="M156 99 L200 99" stroke="#d4a574" stroke-width="2" fill="none"/>
+          <rect x="205" y="78" width="110" height="42" rx="8" fill="#0f2744" filter="url(#sh)"/>
+          <text x="260" y="104" fill="#fff" font-family="Syne,sans-serif" font-size="12" font-weight="700" text-anchor="middle">Loader</text>
+          <path class="flow-line" d="M315 99 L355 99" stroke="#d4a574" stroke-width="2" fill="none"/>
+          <rect x="360" y="78" width="110" height="42" rx="8" fill="#0f2744" filter="url(#sh)"/>
+          <text x="415" y="104" fill="#fff" font-family="Syne,sans-serif" font-size="12" font-weight="700" text-anchor="middle">Chunker</text>
+          <path class="flow-line" d="M470 99 L510 99" stroke="#d4a574" stroke-width="2" fill="none"/>
+          <rect x="515" y="78" width="130" height="42" rx="8" fill="#059669" filter="url(#sh)"/>
+          <text x="580" y="104" fill="#fff" font-family="Syne,sans-serif" font-size="12" font-weight="700" text-anchor="middle">Embeddings</text>
+          <path class="flow-line" d="M645 99 L685 99" stroke="#d4a574" stroke-width="2" fill="none"/>
+          <rect x="690" y="78" width="94" height="42" rx="8" fill="#1e3a8a" filter="url(#sh)"/>
+          <text x="737" y="104" fill="#fff" font-family="Syne,sans-serif" font-size="11" font-weight="700" text-anchor="middle">FAISS</text>
+
+          <rect x="36" y="128" width="748" height="100" rx="12" fill="rgba(255,255,255,0.5)" stroke="rgba(148,163,184,0.35)"/>
+          <text x="56" y="158" fill="#64748b" font-family="Syne,sans-serif" font-size="11" font-weight="700">VECTOR MEMORY</text>
+          <rect x="60" y="172" width="700" height="44" rx="8" fill="rgba(37,99,235,0.06)" stroke="#2563eb" stroke-dasharray="6 4"/>
+          <text x="410" y="199" fill="#0f172a" font-family="IBM Plex Mono,monospace" font-size="12" text-anchor="middle">Persisted index · .vectorstore · same embedder at query time</text>
+
+          <rect x="36" y="248" width="748" height="168" rx="12" fill="rgba(15,39,68,0.06)" stroke="rgba(148,163,184,0.35)"/>
+          <text x="56" y="278" fill="#64748b" font-family="Syne,sans-serif" font-size="11" font-weight="700">RUNTIME — QUERY</text>
+          <rect x="56" y="298" width="96" height="40" rx="8" fill="#0f172a"/>
+          <text x="104" y="323" fill="#fff" font-family="Syne,sans-serif" font-size="11" font-weight="700" text-anchor="middle">Question</text>
+          <path class="flow-line" d="M152 318 L195 318" stroke="#d4a574" stroke-width="2" fill="none"/>
+          <rect x="200" y="293" width="130" height="50" rx="8" fill="url(#lg1)" filter="url(#sh)"/>
+          <text x="265" y="316" fill="#fff" font-family="Syne,sans-serif" font-size="11" font-weight="700" text-anchor="middle">Retriever</text>
+          <text x="265" y="332" fill="rgba(255,255,255,0.75)" font-family="IBM Plex Mono,monospace" font-size="9" text-anchor="middle">k=4</text>
+          <path class="flow-line" d="M330 318 L375 318" stroke="#d4a574" stroke-width="2" fill="none"/>
+          <rect x="380" y="293" width="150" height="50" rx="8" fill="#0f2744" filter="url(#sh)"/>
+          <text x="455" y="316" fill="#fff" font-family="Syne,sans-serif" font-size="11" font-weight="700" text-anchor="middle">LCEL + Prompt</text>
+          <text x="455" y="332" fill="rgba(255,255,255,0.7)" font-family="IBM Plex Mono,monospace" font-size="9" text-anchor="middle">citations</text>
+          <path class="flow-line" d="M530 318 L575 318" stroke="#d4a574" stroke-width="2" fill="none"/>
+          <rect x="580" y="293" width="204" height="50" rx="8" fill="#0f172a" filter="url(#sh)"/>
+          <text x="682" y="316" fill="#fff" font-family="Syne,sans-serif" font-size="11" font-weight="700" text-anchor="middle">Chat LLM (gateway)</text>
+          <text x="682" y="332" fill="rgba(255,255,255,0.65)" font-family="IBM Plex Mono,monospace" font-size="9" text-anchor="middle">GPT-4o-mini …</text>
+          <text x="410" y="395" fill="#64748b" font-family="Syne,sans-serif" font-size="10" text-anchor="middle">Hybrid: local HF embeddings + portal chat when keys are chat-only.</text>
+        </svg>
+      </div>
+      <h3>Design rationale</h3>
+      <p><strong>Composability</strong> lowers integration cost. <strong>Provenance</strong> supports trust. <strong>Hybrid models</strong> respect real-world API constraints without abandoning RAG.</p>
+    </section>
+
+    <section id="dataflow" class="reveal">
+      <div class="section-head">
+        <span class="section-num">§ 05</span>
+        <h2>Data &amp; control flow</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div><h4>Ingestion</h4><p><code>loader.load_pdf()</code> → page-level documents with <code>source</code> and <code>page</code>.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div><h4>Chunking</h4><p><code>chunker.chunk_documents()</code> → recursive splits; metadata carried to children.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div><h4>Indexing</h4><p><code>build_faiss_index</code> → <code>save_faiss_index</code> for repeatable loads.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div><h4>Query</h4><p>Same embedder embeds the question; Top-4 chunks formatted with Source + Page (1-based display).</p></div></div>
+        <div class="step"><div class="step-num">5</div><div><h4>Generation</h4><p>Chat model consumes system policy + context; output is a single grounded string.</p></div></div>
+      </div>
+    </section>
+
+    <section id="tech" class="reveal">
+      <div class="section-head">
+        <span class="section-num">§ 06</span>
+        <h2>Technology stack</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Choice</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Runtime</td><td>Python 3.10+</td><td>Course &amp; deployment baseline.</td></tr>
+            <tr><td>Orchestration</td><td>LangChain LCEL</td><td>Runnable composition, testable units.</td></tr>
+            <tr><td>PDF</td><td>PyPDFLoader</td><td>Community integration.</td></tr>
+            <tr><td>Split</td><td>RecursiveCharacterTextSplitter</td><td>langchain_text_splitters.</td></tr>
+            <tr><td>Vectors</td><td>FAISS</td><td>Local ANN; swap seam for S3 Vector.</td></tr>
+            <tr><td>Chat</td><td>ChatOpenAI + base URL</td><td>Student gateways supported.</td></tr>
+            <tr><td>Embeddings</td><td>OpenAI path or HuggingFace</td><td><code>EMBEDDING_PROVIDER</code> switch.</td></tr>
+            <tr><td>Config</td><td>python-dotenv</td><td>Secrets out of source control.</td></tr>
+            <tr><td>Web UI</td><td>Streamlit</td><td>Optional demo surface; <code>streamlit run streamlit_app.py</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="results" class="reveal">
+      <div class="section-head">
+        <span class="section-num">§ 07</span>
+        <h2>Results &amp; quality framework</h2>
+        <div class="section-line"></div>
+      </div>
+      <p class="lead">Quality is retrieval + grounding + operations—not vibes. Each dimension ties to code you can review in a PR.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Dimension</th><th>Mechanism</th><th>Test idea</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Faithfulness</strong></td><td>Prompt forbids out-of-context facts.</td><td>Claim ↔ chunk diff.</td></tr>
+            <tr><td><strong>Relevance</strong></td><td>Similarity + chunk sizing.</td><td>Logged Top-4 for gold questions.</td></tr>
+            <tr><td><strong>Traceability</strong></td><td><code>format_docs_with_citations</code>.</td><td>PDF page spot-check.</td></tr>
+            <tr><td><strong>Abstention</strong></td><td>Fixed refusal phrase in <code>prompts.py</code>.</td><td>Weather / missing-topic queries.</td></tr>
+            <tr><td><strong>Robustness</strong></td><td><code>--diagnose</code>, env normalization.</td><td>Fresh clone + diagnose.</td></tr>
+            <tr><td><strong>Maintainability</strong></td><td>One module per layer; shared <code>openai_config</code>.</td><td>Swap retriever only.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pillars">
+        <div class="pillar glass"><h4>Corpus-aligned checks</h4><ul><li>Overtime caps (month/year)</li><li>Training hours / year</li><li>Welfare fund split</li></ul></div>
+        <div class="pillar glass"><h4>Stress tests</h4><ul><li>Topics absent from PDF</li><li>Non-policy trivia</li></ul></div>
+        <div class="pillar glass"><h4>Latency</h4><ul><li>Retrieval vs generation split</li><li>Cold vs warm index load</li></ul></div>
+        <div class="pillar glass"><h4>Future metrics</h4><ul><li>Ragas / LLM-as-judge</li><li>Human eval scorecard</li></ul></div>
+      </div>
+    </section>
+
+    <section id="ops" class="reveal">
+      <div class="section-head">
+        <span class="section-num">§ 08</span>
+        <h2>Operating model (CLI &amp; Web)</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>python -m src.app --diagnose</code></td><td>Chat + embedding path validation.</td></tr>
+            <tr><td><code>python -m src.app --rebuild</code></td><td>Re-embed &amp; refresh FAISS.</td></tr>
+            <tr><td><code>python -m src.app -q "…"</code></td><td>Single answer / automation.</td></tr>
+            <tr><td><code>python -m src.app</code></td><td>Interactive REPL.</td></tr>
+            <tr><td><code>streamlit run streamlit_app.py</code></td><td>Browser UI for policy Q&amp;A (same index and chain).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roadmap" class="reveal">
+      <div class="section-head">
+        <span class="section-num">§ 09</span>
+        <h2>Roadmap</h2>
+        <div class="section-line"></div>
+      </div>
+      <p>Migrate <code>vectorstore.py</code> + embedding/chat clients to <strong>Amazon Bedrock</strong> + <strong>S3 Vector</strong>; add automated eval harness and capture submission screenshots from CLI and/or Streamlit.</p>
+    </section>
+
+    <footer class="glass reveal">
+      <strong style="color:var(--navy);">Built to impress — and to ship.</strong><br />
+      Open in Chrome/Edge for best visuals · <kbd>Ctrl</kbd>+<kbd>P</kbd> → Save as PDF · Toggle 🌙 for dark mode (saved in this browser) · Run <code>streamlit run streamlit_app.py</code> for the live web demo.
+    </footer>
+  </div>
+
+  <button type="button" id="fab-top" aria-label="Back to top">↑</button>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById("btn-theme");
+      const fab = document.getElementById("fab-top");
+      const progress = document.getElementById("read-progress");
+
+      function applyTheme(t) {
+        root.setAttribute("data-theme", t);
+        localStorage.setItem("brief-theme", t);
+        btn.textContent = t === "dark" ? "☀️" : "🌙";
+        btn.setAttribute("title", t === "dark" ? "Light mode" : "Dark mode");
+      }
+      btn.addEventListener("click", function () {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+      applyTheme(localStorage.getItem("brief-theme") || "light");
+
+      /* Scroll progress */
+      window.addEventListener("scroll", function () {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        const p = h > 0 ? (window.scrollY / h) * 100 : 0;
+        progress.style.width = p + "%";
+        fab.classList.toggle("show", window.scrollY > 420);
+      });
+
+      fab.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      /* Reveal on scroll */
+      const io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) e.target.classList.add("visible");
+          });
+        },
+        { rootMargin: "-0px 0px -8% 0px", threshold: 0.08 }
+      );
+      document.querySelectorAll(".reveal").forEach(function (el) {
+        io.observe(el);
+      });
+
+      /* Active nav link */
+      const links = document.querySelectorAll('.nav-mini a[href^="#"], .toc a[href^="#"]');
+      const secIds = Array.from(links).map(function (a) { return a.getAttribute("href").slice(1); });
+      const obs = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            var id = en.target.id;
+            links.forEach(function (a) {
+              a.classList.toggle("active", a.getAttribute("href") === "#" + id);
+            });
+          });
+        },
+        { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+      );
+      secIds.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) obs.observe(el);
+      });
+
+      /* Count-up stats */
+      function animateValue(el, target, dur) {
+        var start = 0;
+        var t0 = null;
+        function frame(ts) {
+          if (!t0) t0 = ts;
+          var u = Math.min((ts - t0) / dur, 1);
+          var eased = 1 - Math.pow(1 - u, 3);
+          el.textContent = Math.round(start + (target - start) * eased);
+          if (u < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+      var hero = document.querySelector(".hero");
+      var ho = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          ho.disconnect();
+          document.querySelectorAll(".stat-val[data-target]").forEach(function (el) {
+            animateValue(el, parseInt(el.getAttribute("data-target"), 10), 1200);
+          });
+        });
+      }, { threshold: 0.35 });
+      if (hero) ho.observe(hero);
+    })();
+  </script>
+</body>
+</html>

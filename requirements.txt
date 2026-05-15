@@ -1,0 +1,19 @@
+# LangChain RAG stack (Python 3.10+)
+langchain>=0.3.14
+langchain-core>=0.3.14
+langchain-community>=0.3.14
+langchain-text-splitters>=0.3.4
+langchain-openai>=0.2.14
+
+# PDF + vector search
+pypdf>=4.3.1
+faiss-cpu>=1.8.0.post1
+
+# Configuration
+python-dotenv>=1.0.1
+
+# Web UI
+streamlit>=1.31.0
+
+# Optional: local embeddings when the API key cannot call embedding models (e.g. chat-only portal keys)
+sentence-transformers>=3.0.0
